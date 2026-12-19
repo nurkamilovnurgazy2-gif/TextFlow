@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -37,3 +37,16 @@ jobs:
           name: TextFlow-RU-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish latest APK
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          if gh release view latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload latest "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit latest --title "TextFlow RU — Latest" --notes "Automatically built from the latest main branch commit." --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create latest "$APK" --title "TextFlow RU — Latest" --notes "Automatically built from the latest main branch commit." --target main --repo "$GITHUB_REPOSITORY"
+          fi
