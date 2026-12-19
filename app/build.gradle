@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.textflow.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.textflow.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile '../AndroidManifest.xml'
+            java {
+                srcDirs = ['../']
+                include 'MainActivity.java', 'Snippet.java', 'TextFlowIme.java'
+            }
+        }
+    }
+}
