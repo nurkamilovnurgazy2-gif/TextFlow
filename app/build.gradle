@@ -2,6 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+def copyLegacyJavaSources = tasks.register('copyLegacyJavaSources', Copy) {
+    from(rootProject.projectDir) {
+        include 'MainActivity.java', 'Snippet.java', 'TextFlowIme.java'
+        into 'com/textflow/app'
+    }
+    into(layout.buildDirectory.dir('generated/sources/legacyJava/main'))
+}
+
 android {
     namespace 'com.textflow.app'
     compileSdk 35
@@ -22,10 +30,7 @@ android {
     sourceSets {
         main {
             manifest.srcFile '../AndroidManifest.xml'
-            java {
-                srcDirs = ['../']
-                include 'MainActivity.java', 'Snippet.java', 'TextFlowIme.java'
-            }
+            java.srcDir(copyLegacyJavaSources)
         }
     }
 }
