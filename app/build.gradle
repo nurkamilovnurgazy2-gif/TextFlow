@@ -14,12 +14,27 @@ android {
     namespace 'com.textflow.app'
     compileSdk 35
 
+    signingConfigs {
+        textflowDebug {
+            storeFile rootProject.file('keystore/textflow-debug.jks')
+            storePassword 'textflow-debug'
+            keyAlias 'textflow-debug'
+            keyPassword 'textflow-debug'
+        }
+    }
+
     defaultConfig {
         applicationId 'com.textflow.app'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.0.1'
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.textflowDebug
+        }
     }
 
     compileOptions {
