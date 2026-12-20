@@ -24,9 +24,10 @@ public class TextFlowIme extends InputMethodService {
         addLetterRow("йцукенгшщзх");
         addLetterRow("фывапролджэ");
         addLetterRow("ячсмитьбю");
+        addSymbolRow(";.,?!-_");
         LinearLayout row=new LinearLayout(this);
         row.addView(key("Пробел",v->type(" ")),new LinearLayout.LayoutParams(0,dp(46),2));
-        row.addView(key("↵",v->type("\\n")),new LinearLayout.LayoutParams(0,dp(46),1));
+        row.addView(key("↵",v->type("\n")),new LinearLayout.LayoutParams(0,dp(46),1));
         row.addView(key("⌫",v->{InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.deleteSurroundingText(1,0);}),new LinearLayout.LayoutParams(0,dp(46),1));
         keyboard.addView(row);
         LinearLayout controls=new LinearLayout(this);
@@ -50,6 +51,15 @@ public class TextFlowIme extends InputMethodService {
         for(int i=0;i<letters.length();i++) {
             final String ch=String.valueOf(letters.charAt(i));
             row.addView(key(ch,v->type(ch)),new LinearLayout.LayoutParams(0,dp(43),1));
+        }
+        keyboard.addView(row);
+    }
+
+    void addSymbolRow(String symbols) {
+        LinearLayout row=new LinearLayout(this);
+        for(int i=0;i<symbols.length();i++) {
+            final String ch=String.valueOf(symbols.charAt(i));
+            row.addView(key(ch,v->type(ch)),new LinearLayout.LayoutParams(0,dp(38),1));
         }
         keyboard.addView(row);
     }
@@ -86,7 +96,7 @@ public class TextFlowIme extends InputMethodService {
             textIndex++; charIndex=0;
             if(textIndex<activeSequence.size()) {
                 InputConnection ic=getCurrentInputConnection();
-                if(ic!=null)ic.commitText("\\n",1);
+                if(ic!=null)ic.commitText("\n",1);
                 int pause=getSharedPreferences("TextFlowPrefs",0).getInt("pause",500);
                 handler.postDelayed(()->runNextCharacter(),pause);
             } else running=false;
