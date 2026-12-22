@@ -69,8 +69,10 @@ public class TextFlowIme extends InputMethodService {
         if(ic==null)return;
         if(" ".equals(value)) {
             CharSequence before=ic.getTextBeforeCursor(300,0);
-            String trimmed=before==null?"":before.toString().trim();
-            String last=trimmed.isEmpty()?"":trimmed.substring(trimmed.lastIndexOf(' ')+1);
+            String preceding=before==null?"":before.toString();
+            int tokenStart=preceding.length();
+            while(tokenStart>0&&!Character.isWhitespace(preceding.charAt(tokenStart-1)))tokenStart--;
+            String last=preceding.substring(tokenStart);
             load();
             int found=-1;
             for(int i=0;i<snippets.size();i++) if(snippets.get(i).shortcut.equals(last)){found=i;break;}
@@ -104,8 +106,9 @@ public class TextFlowIme extends InputMethodService {
         }
         InputConnection ic=getCurrentInputConnection();
         if(ic==null){running=false;return;}
-        ic.commitText(String.valueOf(current.text.charAt(charIndex)),1);
-        charIndex++;
+        int codePoint=current.text.codePointAt(charIndex);
+        ic.commitText(new String(Character.toChars(codePoint)),1);
+        charIndex+=Character.charCount(codePoint);
         handler.postDelayed(()->runNextCharacter(),Math.max(0,current.delayMs));
     }
 
