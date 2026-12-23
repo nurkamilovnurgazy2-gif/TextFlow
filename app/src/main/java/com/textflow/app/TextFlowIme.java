@@ -78,6 +78,7 @@ public class TextFlowIme extends InputMethodService {
             for(int i=0;i<snippets.size();i++) if(snippets.get(i).shortcut.equals(last)){found=i;break;}
             if(found>=0) {
                 ic.deleteSurroundingText(last.length(),0);
+                handler.removeCallbacksAndMessages(null);
                 activeSequence.clear();
                 activeSequence.add(snippets.get(found));
                 boolean chain=getSharedPreferences("TextFlowPrefs",0).getBoolean("chain",true);
@@ -124,13 +125,14 @@ public class TextFlowIme extends InputMethodService {
 
     void load() {
         snippets.clear();
-        try {
-            JSONArray a=new JSONArray(getSharedPreferences("TextFlowPrefs",0).getString("snippets","[]"));
-            for(int i=0;i<a.length();i++) {
-                JSONObject o=a.getJSONObject(i);
-                snippets.add(new Snippet(o.getString("shortcut"),o.getString("text"),o.optInt("delayMs",25)));
-            }
-        } catch(Exception ignored) {}
+        try { snippets.addAll(Snippet.listFromJson(new JSONArray(getSharedPreferences("TextFlowPrefs",0).getString("snippets","[]")))); }
+        catch(Exception ignored) {}
+    }
+
+    // При смене поля ввода цепочка останавливается, чтобы текст не попал в другое окно.
+    @Override public void onFinishInput() {
+        stopSequence();
+        super.onFinishInput();
     }
 
     @Override public void onDestroy() {
